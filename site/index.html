@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vastra60 store</title>
-<meta name="claude:search" content="An online clothing shop page for Belagavi where shoppers browse kurtas, tees, shirts, dresses and more, pick sizes, and fill a cart. Checkout takes delivery details, shows a UPI QR code and pay button, then sends the full order to the shop on WhatsApp. It also checks delivery pincodes, shows shop hours and takes coupon codes. Indigo and marigold colours with drawn garment pictures, like a quick-commerce fashion store.">
+<meta name="claude:search" content="An online clothing shop page for Belagavi where shoppers browse kurtas, tees, shirts, dresses and more, pick sizes, and fill a cart. Checkout takes delivery details, shows a UPI QR code and pay button, then sends the full order to the shop on WhatsApp. It also checks delivery pincodes, shows shop hours, size guides, filters, cash on delivery and coupon codes. Indigo and marigold colours with drawn garment pictures, like a quick-commerce fashion store.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -97,12 +97,36 @@ header{position:sticky;top:0;z-index:20;background:var(--ind);color:#fff}
 .sz[aria-pressed=true]{border-color:var(--ind);background:var(--ind);color:#fff}
 .btn.vid{background:#25d366;color:#08311a;font-size:15px}
 .vbox{background:#e7fbe9;color:#08311a;border-radius:14px;padding:12px;display:grid;gap:8px;font-size:15px}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.pmb{display:grid;gap:2px;text-align:left;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;min-height:64px;font-size:15px}
+.pmb span{font-size:13px;color:var(--soft)}.pmb[aria-pressed=true]{border-color:var(--ind);box-shadow:inset 0 0 0 1px var(--ind)}.pmb:disabled{opacity:.5;cursor:not-allowed}
+.done{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}.done .big{color:var(--ok)}
 .mini{display:flex;justify-content:space-between;gap:8px;font-size:14px}.mini a{color:inherit;font-weight:500;min-height:32px;display:inline-flex;align-items:center}
+.filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;align-items:end}
+.filt label{font-size:13px;color:var(--soft)}.filt select{width:100%}.filt .btn{min-height:44px}
+#fCount{margin-top:8px}
+.card .art img{width:100%;height:100%;object-fit:cover}
+.row .th img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+.sz:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.tag.out{background:#14183a;color:#fff}.card.out .art{filter:grayscale(.7);opacity:.7}
+.sglink{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:32px}
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0009;padding:16px}.modal.on{display:grid}
+.mbox{background:var(--bg);border-radius:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:18px}
+.mbox table{width:100%;border-collapse:collapse;margin:10px 0}.mbox th,.mbox td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.mbox th{font-size:13px;color:var(--soft)}
 .empty{padding:40px;text-align:center;color:var(--soft)}
 </style>
 <section class="band" id="shop"><div class="wrap">
   <div class="shead"><h2>Shop the rack</h2><span class="note">Sample products and prices — swap in your own stock.</span></div>
   <div class="bar" id="cats"></div>
+  <div class="filt" id="filt">
+    <label>Price<select id="fPrice"><option value="">Any price</option><option value="0-499">Under ₹500</option><option value="500-999">₹500 – ₹999</option><option value="1000-99999">₹1,000 and above</option></select></label>
+    <label>Size<select id="fSize"><option value="">Any size</option></select></label>
+    <label>Colour<select id="fClr"><option value="">Any colour</option></select></label>
+    <label>Sort<select id="fSort"><option value="">Popular</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="off">Biggest discount</option></select></label>
+    <button class="btn alt" id="fClear" type="button">Clear</button>
+  </div>
+  <div class="note" id="fCount"></div>
   <div class="grid" id="grid"></div>
 </div></section>
 
@@ -147,6 +171,11 @@ input,textarea,select{min-height:44px;border-radius:10px;border:2px solid var(--
 .msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:12px;font-size:14px;text-align:left;width:100%}
 .err{color:#d93b3b;font-size:14px}
 </style>
+<div class="modal" id="sgModal" role="dialog" aria-modal="true" aria-labelledby="sgT"><div class="mbox">
+  <div class="dh" style="padding:0 0 8px"><h2 id="sgT" style="font-size:22px">Size guide</h2><button class="x" id="sgX" aria-label="Close">×</button></div>
+  <div id="sgB"></div>
+  <p class="note">Measurements in inches. Measure a garment that fits you well and compare. Between sizes? Pick the bigger one, or video call us and we’ll help.</p>
+</div></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Cart and checkout">
   <div class="dh"><h2 id="dTitle">Your cart</h2><button class="x" id="close" aria-label="Close">×</button></div>
@@ -159,6 +188,8 @@ input,textarea,select{min-height:44px;border-radius:10px;border:2px solid var(--
 {
 /* ====== STORE SETTINGS — change these to your own ====== */
 const STORE={name:"Vastra60",whatsapp:"919886836231",upi:"vastra60@upi",deliveryFee:49,freeAbove:999,
+ cod:true,codMax:3000, /* Cash on Delivery on/off and largest COD order */
+ sheetUrl:"", /* paste your Google Apps Script web app URL here to save orders + read sold-out list */
  open:10,close:21, /* shop hours, 24h clock */
  city:"Belagavi",
  /* Belagavi city pincodes for 60-min delivery — remove any you can't reach in time */
@@ -178,16 +209,28 @@ jacket:"M32 12 L44 8 L50 30 L56 8 L68 12 L84 30 L76 44 L68 36 L68 90 L32 90 L32 
 const art=(k,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="30" ry="4" fill="#0002"/><path d="${G[k]}" fill="${c}" stroke="#0003" stroke-width="1.5"/><path d="M50 18 V88" stroke="#fff3" stroke-width="2"/></svg>`;
 
 const P=[
-{id:"p1",n:"Indigo block-print kurta",c:"Men",k:"kurta",col:"#2b3c9a",bg:"#dfe4ff",p:899,m:1299,s:["S","M","L","XL"]},
-{id:"p2",n:"Marigold cotton tee",c:"Women",k:"tee",col:"#ffb000",bg:"#fff1cc",p:399,m:599,s:["XS","S","M","L"]},
-{id:"p3",n:"Oxford white shirt",c:"Men",k:"shirt",col:"#f4f4f4",bg:"#e5e8ef",p:749,m:999,s:["M","L","XL","XXL"]},
-{id:"p4",n:"Rani pink midi dress",c:"Women",k:"dress",col:"#d6336c",bg:"#ffdbe7",p:1199,m:1699,s:["XS","S","M","L"]},
-{id:"p5",n:"Slim fit blue jeans",c:"Men",k:"jeans",col:"#3b5ba9",bg:"#dbe6ff",p:999,m:1499,s:["30","32","34","36"]},
-{id:"p6",n:"Chanderi silk saree",c:"Women",k:"saree",col:"#0f8b7d",bg:"#d4f3ee",p:1899,m:2599,s:["Free"]},
-{id:"p7",n:"Kids cosy hoodie",c:"Kids",k:"hoodie",col:"#ff6b4a",bg:"#ffe0d8",p:649,m:899,s:["4Y","6Y","8Y","10Y"]},
-{id:"p8",n:"Olive utility jacket",c:"Men",k:"jacket",col:"#6b7d3a",bg:"#eaefd8",p:1499,m:2199,s:["M","L","XL"]},
-{id:"p9",n:"Kids printed tee",c:"Kids",k:"tee",col:"#2ea7e0",bg:"#d8f0fb",p:299,m:449,s:["2Y","4Y","6Y","8Y"]},
-{id:"p10",n:"Women's straight kurta",c:"Women",k:"kurta",col:"#8e44ad",bg:"#efdff7",p:799,m:1199,s:["S","M","L","XL"]}];
+/* img: put a photo in site/img/ and write its name, e.g. img:"img/p1.jpg". Empty = drawn picture. */
+{id:"p1",n:"Indigo block-print kurta",c:"Men",k:"kurta",clr:"Blue",sg:"men",col:"#2b3c9a",bg:"#dfe4ff",p:899,m:1299,s:["S","M","L","XL"],img:""},
+{id:"p2",n:"Marigold cotton tee",c:"Women",k:"tee",clr:"Yellow",sg:"women",col:"#ffb000",bg:"#fff1cc",p:399,m:599,s:["XS","S","M","L"],img:""},
+{id:"p3",n:"Oxford white shirt",c:"Men",k:"shirt",clr:"White",sg:"men",col:"#f4f4f4",bg:"#e5e8ef",p:749,m:999,s:["M","L","XL","XXL"],img:""},
+{id:"p4",n:"Rani pink midi dress",c:"Women",k:"dress",clr:"Pink",sg:"women",col:"#d6336c",bg:"#ffdbe7",p:1199,m:1699,s:["XS","S","M","L"],img:""},
+{id:"p5",n:"Slim fit blue jeans",c:"Men",k:"jeans",clr:"Blue",sg:"jeans",col:"#3b5ba9",bg:"#dbe6ff",p:999,m:1499,s:["30","32","34","36"],img:""},
+{id:"p6",n:"Chanderi silk saree",c:"Women",k:"saree",clr:"Green",sg:"saree",col:"#0f8b7d",bg:"#d4f3ee",p:1899,m:2599,s:["Free"],img:""},
+{id:"p7",n:"Kids cosy hoodie",c:"Kids",k:"hoodie",clr:"Orange",sg:"kids",col:"#ff6b4a",bg:"#ffe0d8",p:649,m:899,s:["4Y","6Y","8Y","10Y"],img:""},
+{id:"p8",n:"Olive utility jacket",c:"Men",k:"jacket",clr:"Green",sg:"men",col:"#6b7d3a",bg:"#eaefd8",p:1499,m:2199,s:["M","L","XL"],img:""},
+{id:"p9",n:"Kids printed tee",c:"Kids",k:"tee",clr:"Blue",sg:"kids",col:"#2ea7e0",bg:"#d8f0fb",p:299,m:449,s:["2Y","4Y","6Y","8Y"],img:""},
+{id:"p10",n:"Women's straight kurta",c:"Women",k:"kurta",clr:"Purple",sg:"women",col:"#8e44ad",bg:"#efdff7",p:799,m:1199,s:["S","M","L","XL"],img:""}];
+/* Size charts in inches — edit to match your stock */
+const SG={
+ men:{t:"Men's shirts, kurtas & jackets",h:["Size","Chest","Length","Shoulder"],r:[["S","38","28","17"],["M","40","29","17.5"],["L","42","30","18"],["XL","44","31","18.5"],["XXL","46","32","19"]]},
+ women:{t:"Women's tops, kurtas & dresses",h:["Size","Bust","Waist","Hip"],r:[["XS","32","26","35"],["S","34","28","37"],["M","36","30","39"],["L","38","32","41"],["XL","40","34","43"]]},
+ jeans:{t:"Jeans (waist size)",h:["Size","Waist","Hip","Length"],r:[["30","30","38","40"],["32","32","40","40.5"],["34","34","42","41"],["36","36","44","41.5"]]},
+ saree:{t:"Saree",h:["Size","Saree length","Blouse piece"],r:[["Free","5.5 m","0.8 m (unstitched)"]]},
+ kids:{t:"Kids (by age)",h:["Size","Age","Height (cm)","Chest"],r:[["2Y","2–3 yrs","92–98","21"],["4Y","4–5 yrs","104–110","23"],["6Y","6–7 yrs","116–122","25"],["8Y","8–9 yrs","128–134","27"],["10Y","10–11 yrs","140–146","29"]]}};
+let soldOut=new Set(); /* "p1" = whole product, "p1:L" = one size; filled from Google Sheets */
+const isOut=(id,sz)=>soldOut.has(id)||(sz&&soldOut.has(id+":"+sz))||P.find(x=>x.id===id).s.every(z=>soldOut.has(id+":"+z));
+const pic=(p,cls)=>p.img?`<img class="${cls||""}" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">`:art(p.k,p.col);
+let F={price:"",size:"",clr:"",sort:""};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -204,15 +247,21 @@ const cats=["All","Men","Women","Kids"];
 const drawCats=()=>$("cats").innerHTML=cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
 const drawGrid=()=>{
  const q=$("q").value.trim().toLowerCase();
- const list=P.filter(p=>(cat==="All"||p.c===cat)&&(!q||(p.n+" "+p.c).toLowerCase().includes(q)));
- $("grid").innerHTML=list.length?list.map(p=>`<article class="card">
-  <div class="art" style="background:${p.bg}"><span class="tag">${Math.round(100-p.p/p.m*100)}% off</span>${art(p.k,p.col)}</div>
+ const [lo,hi]=F.price?F.price.split("-").map(Number):[0,1e9];
+ let list=P.filter(p=>(cat==="All"||p.c===cat)&&(!q||(p.n+" "+p.c+" "+p.clr).toLowerCase().includes(q))
+  &&p.p>=lo&&p.p<=hi&&(!F.size||p.s.includes(F.size))&&(!F.clr||p.clr===F.clr));
+ if(F.sort==="lo")list.sort((a,b)=>a.p-b.p);else if(F.sort==="hi")list.sort((a,b)=>b.p-a.p);else if(F.sort==="off")list.sort((a,b)=>(1-b.p/b.m)-(1-a.p/a.m));
+ list.sort((a,b)=>isOut(a.id)-isOut(b.id));
+ $("fCount").textContent=`${list.length} of ${P.length} items`;
+ $("grid").innerHTML=list.length?list.map(p=>{const out=isOut(p.id);return `<article class="card${out?" out":""}">
+  <div class="art" style="background:${p.bg}">${out?`<span class="tag out">Sold out</span>`:`<span class="tag">${Math.round(100-p.p/p.m*100)}% off</span>`}${pic(p)}</div>
   <div class="bd"><h3>${esc(p.n)}</h3><div class="price">${rs(p.p)}<s>${rs(p.m)}</s></div>
-  <div class="sizes">${p.s.map(s=>`<button class="sz" data-p="${p.id}" data-s="${s}" aria-pressed="${pick[p.id]===s}">${s}</button>`).join("")}</div>
-  <button class="btn" data-add="${p.id}">${pick[p.id]?"Add to cart":"Choose a size"}</button>
+  <div class="sizes">${p.s.map(s=>`<button class="sz" data-p="${p.id}" data-s="${s}" aria-pressed="${pick[p.id]===s}" ${isOut(p.id,s)?"disabled title='Sold out'":""}>${s}</button>`).join("")}</div>
+  <button class="sglink" data-sg="${p.sg}" type="button">Size guide</button>
+  <button class="btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Sold out — ask on video call":pick[p.id]?"Add to cart":"Choose a size"}</button>
   <a class="btn vid" href="${vidLink([p.n+" ("+rs(p.p)+")"])}" target="_blank" rel="noopener">📹 See it on video call</a>
-  <div class="mini"><span></span><a href="https://wa.me/?text=${encodeURIComponent("Look at this on "+STORE.name+": "+p.n+" for just "+rs(p.p)+" — delivered in 60 minutes!")}" target="_blank" rel="noopener">Share</a></div></div></article>`).join("")
- :`<div class="empty">No clothes match “${esc(q)}”. Try another word.</div>`;
+  <div class="mini"><span></span><a href="https://wa.me/?text=${encodeURIComponent("Look at this on "+STORE.name+": "+p.n+" for just "+rs(p.p)+" — delivered in 60 minutes!")}" target="_blank" rel="noopener">Share</a></div></div></article>`}).join("")
+ :`<div class="empty">No clothes match these filters.<br><button class="btn alt" type="button" onclick="document.getElementById('fClear').click()">Clear filters</button></div>`;
 };
 let coupon="";try{coupon=localStorage.getItem("v60cpn")||""}catch(e){}
 const vidLink=items=>`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi Vastra60! Before I pay, can you show me these on a video call?\n"+items.map(x=>"• "+x).join("\n"))}`;
@@ -226,7 +275,7 @@ const drawDrawer=()=>{
  const t=totals();
  if(view==="cart"){
   $("dTitle").textContent="Your cart";
-  $("body").innerHTML=cart.length?cart.map((i,ix)=>{const p=P.find(x=>x.id===i.id);return `<div class="row"><div class="th" style="background:${p.bg}">${art(p.k,p.col)}</div>
+  $("body").innerHTML=cart.length?cart.map((i,ix)=>{const p=P.find(x=>x.id===i.id);return `<div class="row"><div class="th" style="background:${p.bg}">${pic(p)}</div>
    <div><b>${esc(p.n)}</b><div class="note">Size ${esc(i.s)} · ${rs(i.p)}</div></div>
    <div class="qty"><button data-d="${ix}" aria-label="Less">−</button><span>${i.q}</span><button data-i="${ix}" aria-label="More">+</button></div></div>`}).join("")
    :`<div class="empty">Your cart is empty.<br>Pick a size and add something you like.</div>`;
@@ -248,25 +297,45 @@ const drawDrawer=()=>{
    <label>Landmark (optional)<input id="fl" value="${esc(cust.l||"")}"></label>
    <div class="err" id="ferr"></div></form>`;
   $("foot").innerHTML=`<div class="tot"><span>To pay</span><span>${rs(t.tot)}</span></div><div class="err" id="ferr2"></div><button class="btn" id="toPay" type="button">Continue to payment</button><button class="btn alt" data-v="cart">Back to cart</button>`;
+ }else if(view==="done"){
+  $("dTitle").textContent="Order sent";
+  $("body").innerHTML=`<div class="done"><div class="big">Thank you!</div><p>Your order <b>${esc(lastOrder.oid)}</b> is on our WhatsApp.<br>We’ll confirm in a few minutes and send the rider.</p>
+   <p class="note">If WhatsApp didn’t open, call or WhatsApp us on +${STORE.whatsapp}.</p></div>`;
+  $("foot").innerHTML=`<button class="btn" id="keepShop" type="button">Continue shopping</button>`;
  }else{
   $("dTitle").textContent="Pay & send order";
+  if(!cust.oid)cust.oid="V60-"+new Date().toISOString().slice(5,10).replace("-","")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const codOk=STORE.cod&&t.tot<=STORE.codMax;if(!codOk&&cust.pm==="cod")cust.pm="upi";const pm=cust.pm||"upi";save();
   const link=`upi://pay?pa=${encodeURIComponent(STORE.upi)}&pn=${encodeURIComponent(STORE.name)}&am=${t.tot}&cu=INR&tn=${encodeURIComponent("Vastra60 order")}`;
-  $("body").innerHTML=`<div class="pay"><div class="big">${rs(t.tot)}</div>
+  $("body").innerHTML=`<div class="pay"><div class="big">${rs(t.tot)}</div><span class="note">Order ${cust.oid}</span>
+   <div class="pm" role="radiogroup" aria-label="Payment method">
+    <button type="button" class="pmb" data-pm="upi" aria-pressed="${pm==="upi"}"><b>Pay now by UPI</b><span>GPay, PhonePe, Paytm</span></button>
+    <button type="button" class="pmb" data-pm="cod" aria-pressed="${pm==="cod"}" ${codOk?"":"disabled"}><b>Cash on Delivery</b><span>${codOk?"Pay cash or UPI to the rider":"Only for orders up to "+rs(STORE.codMax)}</span></button>
+   </div>
+   ${pm==="cod"?`<div class="vbox" style="width:100%;background:var(--card);color:var(--ink)"><b>Keep ${rs(t.tot)} ready</b>Pay the rider in cash, or scan the rider’s UPI QR when your clothes arrive. You can check the clothes before paying.</div>`:`
    <div id="qr" aria-label="UPI QR code"></div><span class="note">Scan with GPay, PhonePe, Paytm or any UPI app</span>
    <a class="btn" href="${link}" target="_top">Pay with UPI app</a><span class="note">This button works on a phone with a UPI app. On a computer, scan the QR code or copy the UPI ID.</span>
    <div class="upi"><span>UPI ID: <b>${esc(STORE.upi)}</b></span><button class="btn alt" id="cp" style="min-height:40px">Copy</button></div>
-   <label style="width:100%;text-align:left">UPI transaction ID / UTR (after paying)<input id="utr" inputmode="numeric" placeholder="12-digit number from your UPI app" value="${esc(cust.u||"")}"></label>
+   <label style="width:100%;text-align:left">UPI transaction ID / UTR (after paying)<input id="utr" inputmode="numeric" placeholder="12-digit number from your UPI app" value="${esc(cust.u||"")}"></label>`}
    <div class="vbox" style="width:100%"><b>Not sure yet?</b>See the fabric, colour and fit live before you pay.<a class="btn vid" href="${vidLink(cartNames())}" target="_blank" rel="noopener">📹 Video call the shop</a></div>
    <div class="msg" id="prev"></div></div>`;
-  try{new QRCode($("qr"),{text:link,width:180,height:180})}catch(e){$("qr").textContent="QR unavailable — use the UPI ID above."}
+  if(pm==="upi")try{new QRCode($("qr"),{text:link,width:180,height:180})}catch(e){$("qr").textContent="QR unavailable — use the UPI ID above."}
   $("foot").innerHTML=`<a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a><span class="note">Opens WhatsApp with your order ready to send to +${STORE.whatsapp}.</span><button class="btn alt" data-v="info">Back</button>`;
   updMsg();
  }
 };
 const orderText=()=>{const t=totals(),now=new Date(),eta=new Date(now.getTime()+60*6e4);
  const hm=d=>d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
- return `*New order — ${STORE.name}*\n\n`+cart.map((i,n)=>{const p=P.find(x=>x.id===i.id);return `${n+1}. ${p.n} (Size ${i.s}) × ${i.q} = ${rs(i.p*i.q)}`}).join("\n")+
- `\n\nItems: ${rs(t.sub)}\n${t.off?"Discount: −"+rs(t.off)+"\n":""}Delivery: ${t.fee?rs(t.fee):"Free"}\n*Total: ${rs(t.tot)}*\n\n`+(cust.u?`Paid by UPI to ${STORE.upi}\nUTR: ${cust.u}`:`Payment: UPI to ${STORE.upi}\n⚠️ UTR not entered — please check payment before dispatch`)+`\n\n*Deliver to*\n${cust.n}\n${cust.p}\n${cust.a}${cust.l?"\nNear "+cust.l:""}\n${STORE.city} ${cust.z}\n\n${t.off?"Coupon: "+coupon+" (−"+rs(t.off)+")\n":""}Ordered ${hm(now)} · `+(STORE.pins.includes(cust.z)&&isOpen()?`expected by ${hm(eta)}`:"same-day / next slot delivery")};
+ return `*New order ${cust.oid||""} — ${STORE.name}*\n\n`+cart.map((i,n)=>{const p=P.find(x=>x.id===i.id);return `${n+1}. ${p.n} (Size ${i.s}) × ${i.q} = ${rs(i.p*i.q)}`}).join("\n")+
+ `\n\nItems: ${rs(t.sub)}\n${t.off?"Discount: −"+rs(t.off)+"\n":""}Delivery: ${t.fee?rs(t.fee):"Free"}\n*Total: ${rs(t.tot)}*\n\n`+payLine()+`\n\n*Deliver to*\n${cust.n}\n${cust.p}\n${cust.a}${cust.l?"\nNear "+cust.l:""}\n${STORE.city} ${cust.z}\n\n${t.off?"Coupon: "+coupon+" (−"+rs(t.off)+")\n":""}Ordered ${hm(now)} · `+(STORE.pins.includes(cust.z)&&isOpen()?`expected by ${hm(eta)}`:"same-day / next slot delivery")};
+const payLine=()=>{const t=totals();return cust.pm==="cod"?`💵 *Cash on Delivery* — collect ${rs(t.tot)}`:cust.u?`Paid by UPI to ${STORE.upi}\nUTR: ${cust.u}`:`Payment: UPI to ${STORE.upi}\n⚠️ UTR not entered — please check payment before dispatch`};
+let lastOrder={};
+const orderRow=()=>{const t=totals(),eta=new Date(Date.now()+36e5);return{oid:cust.oid,name:cust.n,phone:cust.p,address:cust.a,landmark:cust.l||"",pincode:cust.z,
+ items:cart.map(i=>{const p=P.find(x=>x.id===i.id);return `${p.n} (${p.id}, ${i.s}) x${i.q}`}).join("; "),
+ subtotal:t.sub,discount:t.off,coupon:t.off?coupon:"",delivery:t.fee,total:t.tot,payment:cust.pm==="cod"?"COD":"UPI",utr:cust.pm==="cod"?"":(cust.u||""),
+ eta:STORE.pins.includes(cust.z)&&isOpen()?eta.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"Same day"}};
+const sendToSheet=row=>{if(!STORE.sheetUrl)return;try{fetch(STORE.sheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)}).catch(()=>{})}catch(e){}};
+const loadStock=()=>{if(!STORE.sheetUrl)return;fetch(STORE.sheetUrl+"?action=stock").then(r=>r.json()).then(d=>{soldOut=new Set((d.soldOut||[]).map(String));drawGrid()}).catch(()=>{})};
 const updMsg=()=>{const m=orderText();$("prev").textContent=m;$("wa").href=`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(m)}`};
 
 const open=v=>{view=v||"cart";drawDrawer();$("drawer").classList.add("on");$("scrim").classList.add("on")};
@@ -275,9 +344,11 @@ const refresh=()=>{save();drawCount();drawGrid()};
 
 $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;drawCats();drawGrid()}};
 $("q").oninput=()=>{drawGrid();if($("q").value)document.getElementById("shop").scrollIntoView({block:"start"})};
-$("grid").onclick=e=>{const s=e.target.closest("[data-s]");if(s){pick[s.dataset.p]=s.dataset.s;drawGrid();return}
+$("grid").onclick=e=>{const g=e.target.closest("[data-sg]");if(g){showSG(g.dataset.sg);return}
+ const s=e.target.closest("[data-s]");if(s){if(s.disabled)return;pick[s.dataset.p]=s.dataset.s;drawGrid();return}
  const a=e.target.closest("[data-add]");if(!a)return;const id=a.dataset.add,sz=pick[id];
  if(!sz){a.textContent="Pick a size above";return}
+ if(isOut(id,sz)){a.textContent="That size is sold out";return}
  const p=P.find(x=>x.id===id),ex=cart.find(i=>i.id===id&&i.s===sz);ex?ex.q++:cart.push({id,s:sz,q:1,p:p.p});refresh();a.textContent="Added ✓";setTimeout(drawGrid,900)};
 $("openCart").onclick=()=>open("cart");$("close").onclick=close;$("scrim").onclick=close;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
@@ -297,6 +368,9 @@ $("drawer").addEventListener("click",e=>{
   if(cust.okFar&&cust.okFar!==cust.z)delete cust.okFar;
   view="pay";drawDrawer();$("body").scrollTop=0}
  if(t.id==="applyC"){coupon=$("cpn").value.trim().toUpperCase();try{localStorage.setItem("v60cpn",coupon)}catch(e){}drawDrawer()}
+ const pb=t.closest("[data-pm]");if(pb&&!pb.disabled){cust.pm=pb.dataset.pm;save();drawDrawer()}
+ if(t.id==="wa"){const row=orderRow();sendToSheet(row);lastOrder=row;setTimeout(()=>{cart=[];coupon="";try{localStorage.removeItem("v60cpn")}catch(e){}delete cust.oid;delete cust.u;save();drawCount();drawGrid();view="done";drawDrawer()},400)}
+ if(t.id==="keepShop")close();
  if(t.id==="cp"){navigator.clipboard.writeText(STORE.upi).then(()=>t.textContent="Copied").catch(()=>t.textContent="Select & copy")}
 });
 $("drawer").addEventListener("submit",e=>e.preventDefault());
@@ -311,6 +385,16 @@ $("pinf").addEventListener("submit",e=>{e.preventDefault();const z=$("pin").valu
  $("pinr").innerHTML=z.length!==6?"Enter a 6-digit pincode.":STORE.pins.includes(z)?`<b>Yes!</b> ${esc(STORE.areas[z])}, ${STORE.city} — delivered in 60 minutes.`:z.startsWith("59")?`${z} is outside our 60-minute zone in ${STORE.city} for now. Same-day delivery is available.`:`Right now we deliver only in ${STORE.city}. More cities coming soon!`;
  if(z.length===6){cust.z=z;save()}});
 drawLive();setInterval(drawLive,60000);
+const showSG=k=>{const g=SG[k];if(!g)return;$("sgT").textContent="Size guide: "+g.t;
+ $("sgB").innerHTML=`<table><thead><tr>${g.h.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${g.r.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ $("sgModal").classList.add("on");$("sgX").focus()};
+$("sgX").onclick=()=>$("sgModal").classList.remove("on");$("sgModal").onclick=e=>{if(e.target.id==="sgModal")$("sgModal").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sgModal").classList.remove("on")});
+const opts=(id,vals)=>$(id).insertAdjacentHTML("beforeend",vals.map(v=>`<option>${esc(v)}</option>`).join(""));
+opts("fSize",[...new Set(P.flatMap(p=>p.s))]);opts("fClr",[...new Set(P.map(p=>p.clr))].sort());
+[["fPrice","price"],["fSize","size"],["fClr","clr"],["fSort","sort"]].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;drawGrid()});
+$("fClear").onclick=()=>{F={price:"",size:"",clr:"",sort:""};["fPrice","fSize","fClr","fSort"].forEach(id=>$(id).value="");$("q").value="";cat="All";drawCats();drawGrid()};
+loadStock();
 drawCats();drawGrid();drawCount();
 }
 </script>

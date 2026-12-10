@@ -8,6 +8,12 @@ Online clothing store. Customers browse, pay by UPI and send their order to the 
 - Belagavi pincode check (60-minute zone) and live open/closed sign
 - "See it on video call" and "Share" buttons on WhatsApp for every product
 - Coupon codes (FIRST10, WELCOME50)
+- Filters (price, size, colour) and sorting
+- Size guide popup for each product
+- Real product photos (`site/img/`), with drawn pictures as fallback
+- Cash on Delivery (on/off and limit in settings)
+- Order ID on every order
+- Orders saved to Google Sheets, and sold-out items/sizes marked from the sheet — see `google-sheets/SETUP.md`
 - UPI QR code, UPI app button and UPI ID copy
 - Full order sent to the shop's WhatsApp in one tap
 
@@ -23,8 +29,10 @@ const STORE={name:"Vastra60",whatsapp:"919999999999",upi:"vastra60@upi", ...
 - `open` / `close` — shop hours (24-hour clock)
 - `areas` — pincodes you can reach in 60 minutes
 - `coupons` — discount codes
+- `cod` / `codMax` — Cash on Delivery on/off and the largest COD order
+- `sheetUrl` — your Google Apps Script web app URL (see `google-sheets/SETUP.md`)
 
-Products are in the `P` list just below.
+Products are in the `P` list just below (add `img:"img/name.jpg"` for a photo). Size charts are in `SG`.
 
 ## Live website (free)
 Every push to `main` deploys `site/` to GitHub Pages through `.github/workflows/pages.yml`.
