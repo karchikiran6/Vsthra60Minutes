@@ -95,6 +95,8 @@ header{position:sticky;top:0;z-index:20;background:var(--ind);color:#fff}
 .sizes{display:flex;gap:6px;flex-wrap:wrap}
 .sz{min-width:40px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;font-size:14px}
 .sz[aria-pressed=true]{border-color:var(--ind);background:var(--ind);color:#fff}
+.btn.vid{background:#25d366;color:#08311a;font-size:15px}
+.vbox{background:#e7fbe9;color:#08311a;border-radius:14px;padding:12px;display:grid;gap:8px;font-size:15px}
 .mini{display:flex;justify-content:space-between;gap:8px;font-size:14px}.mini a{color:inherit;font-weight:500;min-height:32px;display:inline-flex;align-items:center}
 .empty{padding:40px;text-align:center;color:var(--soft)}
 </style>
@@ -208,10 +210,13 @@ const drawGrid=()=>{
   <div class="bd"><h3>${esc(p.n)}</h3><div class="price">${rs(p.p)}<s>${rs(p.m)}</s></div>
   <div class="sizes">${p.s.map(s=>`<button class="sz" data-p="${p.id}" data-s="${s}" aria-pressed="${pick[p.id]===s}">${s}</button>`).join("")}</div>
   <button class="btn" data-add="${p.id}">${pick[p.id]?"Add to cart":"Choose a size"}</button>
-  <div class="mini"><a href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi! Can I see a live video / more photos of: "+p.n+" ("+rs(p.p)+")?")}" target="_blank" rel="noopener">See it on video call</a><a href="https://wa.me/?text=${encodeURIComponent("Look at this on "+STORE.name+": "+p.n+" for just "+rs(p.p)+" — delivered in 60 minutes!")}" target="_blank" rel="noopener">Share</a></div></div></article>`).join("")
+  <a class="btn vid" href="${vidLink([p.n+" ("+rs(p.p)+")"])}" target="_blank" rel="noopener">📹 See it on video call</a>
+  <div class="mini"><span></span><a href="https://wa.me/?text=${encodeURIComponent("Look at this on "+STORE.name+": "+p.n+" for just "+rs(p.p)+" — delivered in 60 minutes!")}" target="_blank" rel="noopener">Share</a></div></div></article>`).join("")
  :`<div class="empty">No clothes match “${esc(q)}”. Try another word.</div>`;
 };
 let coupon="";try{coupon=localStorage.getItem("v60cpn")||""}catch(e){}
+const vidLink=items=>`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi Vastra60! Before I pay, can you show me these on a video call?\n"+items.map(x=>"• "+x).join("\n"))}`;
+const cartNames=()=>cart.map(i=>{const p=P.find(x=>x.id===i.id);return p.n+" (Size "+i.s+")"});
 const totals=()=>{const sub=cart.reduce((a,i)=>a+i.p*i.q,0);const fee=sub>=STORE.freeAbove||!sub?0:STORE.deliveryFee;
  const c=STORE.coupons[coupon];let off=0;if(c&&sub>=(c.min||0))off=c.pct?Math.round(sub*c.pct/100):c.flat;
  return{sub,fee,off,tot:sub+fee-off}};
@@ -230,7 +235,9 @@ const drawDrawer=()=>{
    ${t.off?`<div class="sub"><span>Coupon ${esc(coupon)}</span><span>−${rs(t.off)}</span></div>`:""}
    ${t.fee?`<div class="note">Add ${rs(STORE.freeAbove-t.sub)} more for free delivery.</div>`:""}
    <div class="pin"><input id="cpn" placeholder="Coupon code (try FIRST10)" value="${esc(coupon)}" aria-label="Coupon code"><button class="btn alt" id="applyC" type="button">Apply</button></div><div class="note" id="cmsg">${coupon&&!t.off?(STORE.coupons[coupon]?"Add more items to use this code.":"This code isn’t valid."):t.off?esc(STORE.coupons[coupon].txt)+" applied.":""}</div>
-   <div class="tot"><span>Total</span><span>${rs(t.tot)}</span></div><button class="btn" id="toInfo">Checkout</button>`:"";
+   <div class="tot"><span>Total</span><span>${rs(t.tot)}</span></div>
+   <a class="btn vid" href="${vidLink(cartNames())}" target="_blank" rel="noopener">📹 See these on video call first</a>
+   <button class="btn" id="toInfo">Checkout</button>`:"";
  }else if(view==="info"){
   $("dTitle").textContent="Delivery details";
   $("body").innerHTML=`<form id="f" novalidate>
@@ -249,6 +256,7 @@ const drawDrawer=()=>{
    <a class="btn" href="${link}" target="_top">Pay with UPI app</a><span class="note">This button works on a phone with a UPI app. On a computer, scan the QR code or copy the UPI ID.</span>
    <div class="upi"><span>UPI ID: <b>${esc(STORE.upi)}</b></span><button class="btn alt" id="cp" style="min-height:40px">Copy</button></div>
    <label style="width:100%;text-align:left">UPI transaction ID / UTR (after paying)<input id="utr" inputmode="numeric" placeholder="12-digit number from your UPI app" value="${esc(cust.u||"")}"></label>
+   <div class="vbox" style="width:100%"><b>Not sure yet?</b>See the fabric, colour and fit live before you pay.<a class="btn vid" href="${vidLink(cartNames())}" target="_blank" rel="noopener">📹 Video call the shop</a></div>
    <div class="msg" id="prev"></div></div>`;
   try{new QRCode($("qr"),{text:link,width:180,height:180})}catch(e){$("qr").textContent="QR unavailable — use the UPI ID above."}
   $("foot").innerHTML=`<a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a><span class="note">Opens WhatsApp with your order ready to send to +${STORE.whatsapp}.</span><button class="btn alt" data-v="info">Back</button>`;
@@ -258,7 +266,7 @@ const drawDrawer=()=>{
 const orderText=()=>{const t=totals(),now=new Date(),eta=new Date(now.getTime()+60*6e4);
  const hm=d=>d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
  return `*New order — ${STORE.name}*\n\n`+cart.map((i,n)=>{const p=P.find(x=>x.id===i.id);return `${n+1}. ${p.n} (Size ${i.s}) × ${i.q} = ${rs(i.p*i.q)}`}).join("\n")+
- `\n\nItems: ${rs(t.sub)}\n${t.off?"Discount: −"+rs(t.off)+"\n":""}Delivery: ${t.fee?rs(t.fee):"Free"}\n*Total: ${rs(t.tot)}*\n\nPaid by UPI to ${STORE.upi}\nUTR: ${cust.u||"(not entered)"}\n\n*Deliver to*\n${cust.n}\n${cust.p}\n${cust.a}${cust.l?"\nNear "+cust.l:""}\n${STORE.city} ${cust.z}\n\n${t.off?"Coupon: "+coupon+" (−"+rs(t.off)+")\n":""}Ordered ${hm(now)} · `+(STORE.pins.includes(cust.z)&&isOpen()?`expected by ${hm(eta)}`:"same-day / next slot delivery")};
+ `\n\nItems: ${rs(t.sub)}\n${t.off?"Discount: −"+rs(t.off)+"\n":""}Delivery: ${t.fee?rs(t.fee):"Free"}\n*Total: ${rs(t.tot)}*\n\n`+(cust.u?`Paid by UPI to ${STORE.upi}\nUTR: ${cust.u}`:`Payment: UPI to ${STORE.upi}\n⚠️ UTR not entered — please check payment before dispatch`)+`\n\n*Deliver to*\n${cust.n}\n${cust.p}\n${cust.a}${cust.l?"\nNear "+cust.l:""}\n${STORE.city} ${cust.z}\n\n${t.off?"Coupon: "+coupon+" (−"+rs(t.off)+")\n":""}Ordered ${hm(now)} · `+(STORE.pins.includes(cust.z)&&isOpen()?`expected by ${hm(eta)}`:"same-day / next slot delivery")};
 const updMsg=()=>{const m=orderText();$("prev").textContent=m;$("wa").href=`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(m)}`};
 
 const open=v=>{view=v||"cart";drawDrawer();$("drawer").classList.add("on");$("scrim").classList.add("on")};
