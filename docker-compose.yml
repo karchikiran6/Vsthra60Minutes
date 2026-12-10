@@ -1,0 +1,7 @@
+services:
+  store:
+    build: .
+    image: vasthra-store
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

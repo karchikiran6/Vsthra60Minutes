@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vastra60 store</title>
+<meta name="claude:search" content="An online clothing shop page for Belagavi where shoppers browse kurtas, tees, shirts, dresses and more, pick sizes, and fill a cart. Checkout takes delivery details, shows a UPI QR code and pay button, then sends the full order to the shop on WhatsApp. It also checks delivery pincodes, shows shop hours and takes coupon codes. Indigo and marigold colours with drawn garment pictures, like a quick-commerce fashion store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, cheerful neighbourhood fashion shop
+   IDEA: an indigo block-printed garment tag with a stopwatch stamp
+   PICTURE: clothes rail inside a 60-minute stopwatch ring
+   COLOUR and TYPE: indigo field, white ground, marigold accent; Syne + DM Sans
+   LAYOUT: hero band, filter row, product grid, cart drawer, checkout sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1330);--ink:light-dark(#14183a,#eef0ff);--soft:light-dark(#5b6085,#a9aed6);--card:light-dark(#f4f5fb,#181d45);--line:light-dark(#e1e3f0,#2a3068);--ind:#1d2a6b;--mar:#ffb000;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,"DM Sans",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:var(--mar);color:#14183a;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}.btn.wa{background:#25d366;color:#08311a}
+:focus-visible{outline:3px solid var(--mar);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--ind);color:#fff}
+.nav{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);max-width:1240px;margin:auto;flex-wrap:wrap}
+.logo{font:800 24px Syne,sans-serif;color:#fff;text-decoration:none}.logo b{color:var(--mar)}
+.nav input{flex:1 1 200px;min-height:44px;border-radius:12px;border:0;padding:0 14px;background:#fff;color:#14183a}
+.cartbtn{position:relative}.cartbtn i{font-style:normal;background:#fff;color:var(--ind);border-radius:99px;padding:0 8px;font-size:13px}
+</style>
+<header><div class="nav">
+  <a class="logo" href="#top">Vastra<b>60</b></a>
+  <input id="q" type="search" placeholder="Search kurtas, tees, dresses…" aria-label="Search products">
+  <button class="btn cartbtn" id="openCart">Cart <i id="count">0</i></button>
+</div></header>
+
+<style>
+.hero{background:var(--ind);color:#fff}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,56px)}.hero h1 em{font-style:normal;color:var(--mar)}
+.hero p{color:#cfd4ff;max-width:46ch;font-size:17px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px;padding:0;list-style:none}
+.steps li{background:#2a3a8a;border-radius:99px;padding:6px 14px;font-size:14px}
+.hero svg{width:100%;height:auto;max-height:420px}
+.live{display:inline-flex;align-items:center;gap:8px;background:#2a3a8a;border-radius:12px;padding:8px 14px;margin-bottom:12px;font-weight:500}
+.live i{width:10px;height:10px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px #3ddc8433}.live.off i{background:#ff6b4a;box-shadow:0 0 0 4px #ff6b4a33}
+.pin{display:flex;gap:8px;flex-wrap:wrap;max-width:460px}.pin input{flex:1 1 150px;border:0;background:#fff;color:#14183a}
+.pinr{min-height:24px;margin-top:8px;font-size:15px;color:#cfd4ff}.pinr b{color:var(--mar)}
+@media(max-width:600px){.hgrid{grid-template-columns:1fr}}
+</style>
+<section class="band hero" id="top"><div class="wrap hgrid">
+  <div>
+    <h1>Fresh fits at your Belagavi door in <em>60 minutes</em></h1>
+    <p>Pick your clothes, pay by UPI, and your order lands on our WhatsApp instantly. A rider leaves the store as soon as we confirm.</p>
+    <ul class="steps"><li>1 · Add to cart</li><li>2 · Pay with UPI</li><li>3 · Send on WhatsApp</li><li>4 · Delivered in 60 min</li></ul>
+    <div class="live" id="live"></div>
+    <form class="pin" id="pinf"><input id="pin" inputmode="numeric" maxlength="6" placeholder="Your pincode, e.g. 590006" aria-label="Your pincode"><button class="btn" type="submit">Check 60-min delivery</button></form>
+    <div class="pinr" id="pinr"></div>
+    <a class="btn alt" href="#shop" style="margin-top:14px">Start shopping</a>
+  </div>
+  <svg viewBox="0 0 520 420" role="img" aria-label="Clothes rail inside a 60-minute stopwatch">
+    <defs><radialGradient id="gl" cx=".4" cy=".35"><stop offset="0" stop-color="#3a4db0"/><stop offset="1" stop-color="#16205a"/></radialGradient></defs>
+    <ellipse cx="260" cy="400" rx="190" ry="14" fill="#0e1544"/>
+    <rect x="240" y="8" width="40" height="26" rx="6" fill="#ffb000"/>
+    <circle cx="260" cy="222" r="180" fill="url(#gl)" stroke="#ffb000" stroke-width="14"/>
+    <path d="M260 42 A180 180 0 1 1 259 42" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-dasharray="2 26"/>
+    <text x="260" y="122" text-anchor="middle" font-family="Syne" font-weight="800" font-size="46" fill="#ffb000">60</text>
+    <text x="260" y="146" text-anchor="middle" font-size="14" fill="#cfd4ff">minutes</text>
+    <rect x="120" y="170" width="280" height="8" rx="4" fill="#e6e8ff"/>
+    <g id="hang"></g>
+  </svg>
+</div></section>
+
+<style>
+.bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.shead h2{font-size:clamp(28px,3.4vw,40px)}.note{font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-top:18px}
+.card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .art{aspect-ratio:1/1;display:grid;place-items:center;position:relative}
+.card .art svg{width:72%;height:72%}
+.tag{position:absolute;left:10px;top:10px;background:var(--mar);color:#14183a;font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px}
+.card .bd{padding:12px 14px 14px;display:grid;gap:8px}
+.card h3{font:700 16px "DM Sans",sans-serif}
+.price{font-weight:700;white-space:nowrap}.price s{color:var(--soft);font-weight:400;font-size:14px;margin-left:6px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+.sz{min-width:40px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;font-size:14px}
+.sz[aria-pressed=true]{border-color:var(--ind);background:var(--ind);color:#fff}
+.mini{display:flex;justify-content:space-between;gap:8px;font-size:14px}.mini a{color:inherit;font-weight:500;min-height:32px;display:inline-flex;align-items:center}
+.empty{padding:40px;text-align:center;color:var(--soft)}
+</style>
+<section class="band" id="shop"><div class="wrap">
+  <div class="shead"><h2>Shop the rack</h2><span class="note">Sample products and prices — swap in your own stock.</span></div>
+  <div class="bar" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.how{background:var(--card)}
+.hw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:20px}
+.hw div{border-top:4px solid var(--mar);padding-top:12px}.hw h3{font-size:20px;margin-bottom:6px}
+.hw p{margin:0;color:var(--soft)}
+footer{background:var(--ind);color:#cfd4ff;font-size:14px}footer b{color:#fff}
+</style>
+<section class="band how"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.4vw,40px)">How ordering works</h2>
+  <div class="hw">
+    <div><h3>Pay by UPI</h3><p>Scan the QR or tap “Pay with UPI app” on your phone — GPay, PhonePe, Paytm or any UPI app.</p></div>
+    <div><h3>Order goes to WhatsApp</h3><p>Your items, size, address and payment reference are written into one message for our team.</p></div>
+    <div><h3>60-minute delivery</h3><p>We confirm on WhatsApp and dispatch right away within our delivery area.</p></div>
+    <div><h3>Easy size swaps</h3><p>Wrong size? Message us on the same chat and we’ll arrange an exchange.</p></div>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap"><b>Vastra60</b> · Fashion delivered in 60 minutes across Belagavi · Orders on WhatsApp: <span id="waTxt"></span> · UPI: <span id="upiTxt"></span></div></footer>
+
+<style>
+.scrim{position:fixed;inset:0;background:#0009;z-index:40;display:none}.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px}.x{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:26px;cursor:pointer}
+.db{flex:1;overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}
+.row .th{width:56px;height:56px;border-radius:12px;display:grid;place-items:center}.row .th svg{width:40px;height:40px}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.df{padding:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:18px}
+.sub{display:flex;justify-content:space-between;color:var(--soft);font-size:15px}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,textarea,select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+.pay{display:grid;gap:12px;justify-items:center;text-align:center}
+#qr{background:#fff;padding:10px;border-radius:12px}
+.upi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.big{font:800 34px Syne,sans-serif}
+.msg{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:12px;font-size:14px;text-align:left;width:100%}
+.err{color:#d93b3b;font-size:14px}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart and checkout">
+  <div class="dh"><h2 id="dTitle">Your cart</h2><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="db" id="body"></div>
+  <div class="df" id="foot"></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ====== STORE SETTINGS — change these to your own ====== */
+const STORE={name:"Vastra60",whatsapp:"919999999999",upi:"vastra60@upi",deliveryFee:49,freeAbove:999,
+ open:10,close:21, /* shop hours, 24h clock */
+ city:"Belagavi",
+ /* Belagavi city pincodes for 60-min delivery — remove any you can't reach in time */
+ areas:{"590001":"Camp, College Road, Kapileshwar Road","590002":"Belagavi city","590003":"Shahapur, Khasbag","590005":"Vadgaon","590006":"Tilakwadi, Bhagyanagar, Angol","590008":"Udyambag, Majagaon","590009":"Belagavi","590010":"Nehru Nagar, Kailasnagar","590011":"Hindwadi","590016":"Fort, Bus Stand, Shivaji Nagar","590017":"Mal Maruti Extension, Vantmuri Colony","590019":"Doordarshan Nagar"},
+ get pins(){return Object.keys(this.areas)},
+ coupons:{FIRST10:{pct:10,txt:"10% off your first order"},WELCOME50:{flat:50,min:799,txt:"₹50 off above ₹799"}}};
+
+const G={
+tee:"M30 18 L42 12 Q50 20 58 12 L70 18 L84 32 L74 42 L68 36 L68 88 L32 88 L32 36 L26 42 L16 32 Z",
+kurta:"M36 10 L44 8 L50 18 L56 8 L64 10 L80 24 L74 46 L68 40 L72 94 L28 94 L32 40 L26 46 L20 24 Z",
+shirt:"M32 12 L44 8 L50 16 L56 8 L68 12 L84 30 L76 40 L68 32 L68 90 L32 90 L32 32 L24 40 L16 30 Z",
+dress:"M38 8 L46 8 Q50 16 54 8 L62 8 L64 34 L84 92 L16 92 L36 34 Z",
+jeans:"M30 8 L70 8 L74 92 L56 92 L50 34 L44 92 L26 92 Z",
+saree:"M34 8 Q50 4 66 8 L76 34 L70 92 L28 92 L24 50 Q40 40 34 8 Z",
+hoodie:"M36 14 Q50 0 64 14 L84 30 L74 44 L68 38 L68 90 L32 90 L32 38 L26 44 L16 30 Z",
+jacket:"M32 12 L44 8 L50 30 L56 8 L68 12 L84 30 L76 44 L68 36 L68 90 L32 90 L32 36 L24 44 L16 30 Z"};
+const art=(k,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="30" ry="4" fill="#0002"/><path d="${G[k]}" fill="${c}" stroke="#0003" stroke-width="1.5"/><path d="M50 18 V88" stroke="#fff3" stroke-width="2"/></svg>`;
+
+const P=[
+{id:"p1",n:"Indigo block-print kurta",c:"Men",k:"kurta",col:"#2b3c9a",bg:"#dfe4ff",p:899,m:1299,s:["S","M","L","XL"]},
+{id:"p2",n:"Marigold cotton tee",c:"Women",k:"tee",col:"#ffb000",bg:"#fff1cc",p:399,m:599,s:["XS","S","M","L"]},
+{id:"p3",n:"Oxford white shirt",c:"Men",k:"shirt",col:"#f4f4f4",bg:"#e5e8ef",p:749,m:999,s:["M","L","XL","XXL"]},
+{id:"p4",n:"Rani pink midi dress",c:"Women",k:"dress",col:"#d6336c",bg:"#ffdbe7",p:1199,m:1699,s:["XS","S","M","L"]},
+{id:"p5",n:"Slim fit blue jeans",c:"Men",k:"jeans",col:"#3b5ba9",bg:"#dbe6ff",p:999,m:1499,s:["30","32","34","36"]},
+{id:"p6",n:"Chanderi silk saree",c:"Women",k:"saree",col:"#0f8b7d",bg:"#d4f3ee",p:1899,m:2599,s:["Free"]},
+{id:"p7",n:"Kids cosy hoodie",c:"Kids",k:"hoodie",col:"#ff6b4a",bg:"#ffe0d8",p:649,m:899,s:["4Y","6Y","8Y","10Y"]},
+{id:"p8",n:"Olive utility jacket",c:"Men",k:"jacket",col:"#6b7d3a",bg:"#eaefd8",p:1499,m:2199,s:["M","L","XL"]},
+{id:"p9",n:"Kids printed tee",c:"Kids",k:"tee",col:"#2ea7e0",bg:"#d8f0fb",p:299,m:449,s:["2Y","4Y","6Y","8Y"]},
+{id:"p10",n:"Women's straight kurta",c:"Women",k:"kurta",col:"#8e44ad",bg:"#efdff7",p:799,m:1199,s:["S","M","L","XL"]}];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+let cart=[],cat="All",pick={},view="cart",cust={};
+try{cart=JSON.parse(localStorage.getItem("v60cart")||"[]");cust=JSON.parse(localStorage.getItem("v60cust")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("v60cart",JSON.stringify(cart));localStorage.setItem("v60cust",JSON.stringify(cust))}catch(e){}};
+
+$("waTxt").textContent="+"+STORE.whatsapp;$("upiTxt").textContent=STORE.upi;
+$("hang").innerHTML=[["shirt","#ffb000",150],["kurta","#d6336c",225],["dress","#0f8b7d",300]].map(([k,c,x])=>
+ `<g transform="translate(${x-10},164)"><path d="M50 6 q0 -8 6 -8" stroke="#e6e8ff" stroke-width="3" fill="none"/><g transform="translate(-2,8) scale(1.3)"><path d="${G[k]}" fill="${c}" stroke="#0004" stroke-width="1.5"/></g></g>`).join("");
+
+const cats=["All","Men","Women","Kids"];
+const drawCats=()=>$("cats").innerHTML=cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
+const drawGrid=()=>{
+ const q=$("q").value.trim().toLowerCase();
+ const list=P.filter(p=>(cat==="All"||p.c===cat)&&(!q||(p.n+" "+p.c).toLowerCase().includes(q)));
+ $("grid").innerHTML=list.length?list.map(p=>`<article class="card">
+  <div class="art" style="background:${p.bg}"><span class="tag">${Math.round(100-p.p/p.m*100)}% off</span>${art(p.k,p.col)}</div>
+  <div class="bd"><h3>${esc(p.n)}</h3><div class="price">${rs(p.p)}<s>${rs(p.m)}</s></div>
+  <div class="sizes">${p.s.map(s=>`<button class="sz" data-p="${p.id}" data-s="${s}" aria-pressed="${pick[p.id]===s}">${s}</button>`).join("")}</div>
+  <button class="btn" data-add="${p.id}">${pick[p.id]?"Add to cart":"Choose a size"}</button>
+  <div class="mini"><a href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent("Hi! Can I see a live video / more photos of: "+p.n+" ("+rs(p.p)+")?")}" target="_blank" rel="noopener">See it on video call</a><a href="https://wa.me/?text=${encodeURIComponent("Look at this on "+STORE.name+": "+p.n+" for just "+rs(p.p)+" — delivered in 60 minutes!")}" target="_blank" rel="noopener">Share</a></div></div></article>`).join("")
+ :`<div class="empty">No clothes match “${esc(q)}”. Try another word.</div>`;
+};
+let coupon="";try{coupon=localStorage.getItem("v60cpn")||""}catch(e){}
+const totals=()=>{const sub=cart.reduce((a,i)=>a+i.p*i.q,0);const fee=sub>=STORE.freeAbove||!sub?0:STORE.deliveryFee;
+ const c=STORE.coupons[coupon];let off=0;if(c&&sub>=(c.min||0))off=c.pct?Math.round(sub*c.pct/100):c.flat;
+ return{sub,fee,off,tot:sub+fee-off}};
+const drawCount=()=>$("count").textContent=cart.reduce((a,i)=>a+i.q,0);
+
+const drawDrawer=()=>{
+ const t=totals();
+ if(view==="cart"){
+  $("dTitle").textContent="Your cart";
+  $("body").innerHTML=cart.length?cart.map((i,ix)=>{const p=P.find(x=>x.id===i.id);return `<div class="row"><div class="th" style="background:${p.bg}">${art(p.k,p.col)}</div>
+   <div><b>${esc(p.n)}</b><div class="note">Size ${esc(i.s)} · ${rs(i.p)}</div></div>
+   <div class="qty"><button data-d="${ix}" aria-label="Less">−</button><span>${i.q}</span><button data-i="${ix}" aria-label="More">+</button></div></div>`}).join("")
+   :`<div class="empty">Your cart is empty.<br>Pick a size and add something you like.</div>`;
+  $("foot").innerHTML=cart.length?`<div class="sub"><span>Items</span><span>${rs(t.sub)}</span></div>
+   <div class="sub"><span>60-min delivery</span><span>${t.fee?rs(t.fee):"Free"}</span></div>
+   ${t.off?`<div class="sub"><span>Coupon ${esc(coupon)}</span><span>−${rs(t.off)}</span></div>`:""}
+   ${t.fee?`<div class="note">Add ${rs(STORE.freeAbove-t.sub)} more for free delivery.</div>`:""}
+   <div class="pin"><input id="cpn" placeholder="Coupon code (try FIRST10)" value="${esc(coupon)}" aria-label="Coupon code"><button class="btn alt" id="applyC" type="button">Apply</button></div><div class="note" id="cmsg">${coupon&&!t.off?(STORE.coupons[coupon]?"Add more items to use this code.":"This code isn’t valid."):t.off?esc(STORE.coupons[coupon].txt)+" applied.":""}</div>
+   <div class="tot"><span>Total</span><span>${rs(t.tot)}</span></div><button class="btn" id="toInfo">Checkout</button>`:"";
+ }else if(view==="info"){
+  $("dTitle").textContent="Delivery details";
+  $("body").innerHTML=`<form id="f" novalidate>
+   <label>Full name<input id="fn" autocomplete="name" required value="${esc(cust.n||"")}"></label>
+   <label>Mobile number<input id="fp" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="98765 43210" required value="${esc(cust.p||"")}"></label>
+   <label>House, street, area<textarea id="fa" rows="3" required>${esc(cust.a||"")}</textarea></label>
+   <label>Pincode (${STORE.city})<input id="fz" inputmode="numeric" maxlength="7" required value="${esc(cust.z||"")}"></label>
+   <label>Landmark (optional)<input id="fl" value="${esc(cust.l||"")}"></label>
+   <div class="err" id="ferr"></div></form>`;
+  $("foot").innerHTML=`<div class="tot"><span>To pay</span><span>${rs(t.tot)}</span></div><div class="err" id="ferr2"></div><button class="btn" id="toPay" type="button">Continue to payment</button><button class="btn alt" data-v="cart">Back to cart</button>`;
+ }else{
+  $("dTitle").textContent="Pay & send order";
+  const link=`upi://pay?pa=${encodeURIComponent(STORE.upi)}&pn=${encodeURIComponent(STORE.name)}&am=${t.tot}&cu=INR&tn=${encodeURIComponent("Vastra60 order")}`;
+  $("body").innerHTML=`<div class="pay"><div class="big">${rs(t.tot)}</div>
+   <div id="qr" aria-label="UPI QR code"></div><span class="note">Scan with GPay, PhonePe, Paytm or any UPI app</span>
+   <a class="btn" href="${link}" target="_top">Pay with UPI app</a><span class="note">This button works on a phone with a UPI app. On a computer, scan the QR code or copy the UPI ID.</span>
+   <div class="upi"><span>UPI ID: <b>${esc(STORE.upi)}</b></span><button class="btn alt" id="cp" style="min-height:40px">Copy</button></div>
+   <label style="width:100%;text-align:left">UPI transaction ID / UTR (after paying)<input id="utr" inputmode="numeric" placeholder="12-digit number from your UPI app" value="${esc(cust.u||"")}"></label>
+   <div class="msg" id="prev"></div></div>`;
+  try{new QRCode($("qr"),{text:link,width:180,height:180})}catch(e){$("qr").textContent="QR unavailable — use the UPI ID above."}
+  $("foot").innerHTML=`<a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a><span class="note">Opens WhatsApp with your order ready to send to +${STORE.whatsapp}.</span><button class="btn alt" data-v="info">Back</button>`;
+  updMsg();
+ }
+};
+const orderText=()=>{const t=totals(),now=new Date(),eta=new Date(now.getTime()+60*6e4);
+ const hm=d=>d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+ return `*New order — ${STORE.name}*\n\n`+cart.map((i,n)=>{const p=P.find(x=>x.id===i.id);return `${n+1}. ${p.n} (Size ${i.s}) × ${i.q} = ${rs(i.p*i.q)}`}).join("\n")+
+ `\n\nItems: ${rs(t.sub)}\n${t.off?"Discount: −"+rs(t.off)+"\n":""}Delivery: ${t.fee?rs(t.fee):"Free"}\n*Total: ${rs(t.tot)}*\n\nPaid by UPI to ${STORE.upi}\nUTR: ${cust.u||"(not entered)"}\n\n*Deliver to*\n${cust.n}\n${cust.p}\n${cust.a}${cust.l?"\nNear "+cust.l:""}\n${STORE.city} ${cust.z}\n\n${t.off?"Coupon: "+coupon+" (−"+rs(t.off)+")\n":""}Ordered ${hm(now)} · `+(STORE.pins.includes(cust.z)&&isOpen()?`expected by ${hm(eta)}`:"same-day / next slot delivery")};
+const updMsg=()=>{const m=orderText();$("prev").textContent=m;$("wa").href=`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(m)}`};
+
+const open=v=>{view=v||"cart";drawDrawer();$("drawer").classList.add("on");$("scrim").classList.add("on")};
+const close=()=>{$("drawer").classList.remove("on");$("scrim").classList.remove("on")};
+const refresh=()=>{save();drawCount();drawGrid()};
+
+$("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;drawCats();drawGrid()}};
+$("q").oninput=()=>{drawGrid();if($("q").value)document.getElementById("shop").scrollIntoView({block:"start"})};
+$("grid").onclick=e=>{const s=e.target.closest("[data-s]");if(s){pick[s.dataset.p]=s.dataset.s;drawGrid();return}
+ const a=e.target.closest("[data-add]");if(!a)return;const id=a.dataset.add,sz=pick[id];
+ if(!sz){a.textContent="Pick a size above";return}
+ const p=P.find(x=>x.id===id),ex=cart.find(i=>i.id===id&&i.s===sz);ex?ex.q++:cart.push({id,s:sz,q:1,p:p.p});refresh();a.textContent="Added ✓";setTimeout(drawGrid,900)};
+$("openCart").onclick=()=>open("cart");$("close").onclick=close;$("scrim").onclick=close;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("drawer").addEventListener("click",e=>{
+ const t=e.target;
+ if(t.dataset.d){const i=cart[+t.dataset.d];if(--i.q<1)cart.splice(+t.dataset.d,1);refresh();drawDrawer()}
+ if(t.dataset.i){cart[+t.dataset.i].q++;refresh();drawDrawer()}
+ if(t.dataset.v){view=t.dataset.v;drawDrawer()}
+ if(t.id==="toInfo"){view="info";drawDrawer()}
+ if(t.id==="toPay"){
+  let ph=$("fp").value.replace(/\D/g,"");if(ph.length>10)ph=ph.slice(-10);
+  cust={...cust,n:$("fn").value.trim(),p:ph,a:$("fa").value.trim(),z:$("fz").value.replace(/\D/g,""),l:$("fl").value.trim()};save();
+  const bad=!cust.n?["fn","Please enter your name."]:ph.length!==10?["fp","Enter your 10-digit mobile number."]:!cust.a?["fa","Please enter your address."]:cust.z.length!==6?["fz","Enter your 6-digit pincode."]:null;
+  document.querySelectorAll("#f input,#f textarea").forEach(x=>x.style.borderColor="");
+  if(bad){const el=$(bad[0]);el.style.borderColor="#d93b3b";el.focus();el.scrollIntoView({block:"center"});$("ferr").textContent=bad[1];$("ferr2").textContent=bad[1];return}
+  if(!STORE.pins.includes(cust.z)&&!cust.okFar){$("ferr").textContent=$("ferr2").textContent="Sorry, 60-minute delivery isn’t available at this pincode yet. Tap Continue again to order with same-day delivery.";cust.okFar=cust.z;return}
+  if(cust.okFar&&cust.okFar!==cust.z)delete cust.okFar;
+  view="pay";drawDrawer();$("body").scrollTop=0}
+ if(t.id==="applyC"){coupon=$("cpn").value.trim().toUpperCase();try{localStorage.setItem("v60cpn",coupon)}catch(e){}drawDrawer()}
+ if(t.id==="cp"){navigator.clipboard.writeText(STORE.upi).then(()=>t.textContent="Copied").catch(()=>t.textContent="Select & copy")}
+});
+$("drawer").addEventListener("submit",e=>e.preventDefault());
+$("drawer").addEventListener("input",e=>{if(e.target.id==="utr"){cust.u=e.target.value.trim();save();updMsg()}});
+
+const isOpen=()=>{const h=new Date().getHours();return h>=STORE.open&&h<STORE.close};
+const fmtH=h=>(h%12||12)+(h<12?" AM":" PM");
+const drawLive=()=>{const l=$("live"),now=new Date();
+ if(isOpen()){const eta=new Date(now.getTime()+36e5);l.className="live";l.innerHTML=`<i></i>Order now, arrives by ${eta.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}`}
+ else{l.className="live off";l.innerHTML=`<i></i>Closed now · opens ${fmtH(STORE.open)}. You can still order for the morning.`}};
+$("pinf").addEventListener("submit",e=>{e.preventDefault();const z=$("pin").value.replace(/\D/g,"");
+ $("pinr").innerHTML=z.length!==6?"Enter a 6-digit pincode.":STORE.pins.includes(z)?`<b>Yes!</b> ${esc(STORE.areas[z])}, ${STORE.city} — delivered in 60 minutes.`:z.startsWith("59")?`${z} is outside our 60-minute zone in ${STORE.city} for now. Same-day delivery is available.`:`Right now we deliver only in ${STORE.city}. More cities coming soon!`;
+ if(z.length===6){cust.z=z;save()}});
+drawLive();setInterval(drawLive,60000);
+drawCats();drawGrid();drawCount();
+}
+</script>
+</body>
+</html>
